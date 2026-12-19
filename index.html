@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SIPARDY — Trivia Drinking Game</title>
+  <title>SIPARDY — Jeopardy Drinking Game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="studio-backdrop" aria-hidden="true"></div>
+  <!-- Layered Studio Lighting Backdrop -->
+  <div class="studio-backdrop" aria-hidden="true">
+    <div class="stage-beam beam-left"></div>
+    <div class="stage-beam beam-right"></div>
+    <div class="stage-vignette"></div>
+  </div>
+
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="toast-container" aria-live="polite"></div>
 
@@ -18,17 +24,17 @@
   <main id="menu-view" class="view active">
     <header class="masthead">
       <div class="masthead-brand">
-        <div class="brand-mark" aria-hidden="true">S</div>
+        <div class="brand-mark" aria-hidden="true"><span>S</span></div>
         <div>
           <h1 class="brand-wordmark">SIPARDY<span>.</span></h1>
-          <p class="brand-tagline">Answer right to deal sips. Miss and drink up.</p>
+          <p class="brand-tagline">Classic board trivia. 100 points equals 1 sip.</p>
         </div>
       </div>
 
       <div class="masthead-actions">
         <button id="btn-open-join" class="btn btn-secondary">
           <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
-          Join on Phone
+          Join / Host on Phone
         </button>
         <button id="btn-menu-sound" class="btn btn-icon" title="Toggle Sound"></button>
       </div>
@@ -62,23 +68,23 @@
         <div class="panel-head">
           <div>
             <h2>Boards</h2>
-            <p class="muted small">Choose a board or drop a <code>.json</code> file anywhere here</p>
+            <p class="muted small">Pick a board or drop a <code>.json</code> file anywhere here</p>
           </div>
           <div class="toolbar">
             <input type="file" id="file-input" accept=".json,application/json" hidden />
-            <button id="btn-upload-board" class="btn btn-secondary btn-sm" title="Upload .json board">
+            <button id="btn-upload-board" class="btn btn-secondary btn-sm">
               <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               Upload
             </button>
-            <button id="btn-open-paste" class="btn btn-secondary btn-sm" title="Paste JSON or copy AI prompt">
+            <button id="btn-open-paste" class="btn btn-secondary btn-sm">
               <svg class="ic" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
               Paste / AI
             </button>
-            <button id="btn-open-builder" class="btn btn-secondary btn-sm" title="Visual board builder">
+            <button id="btn-open-builder" class="btn btn-secondary btn-sm">
               <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Build
             </button>
-            <button id="btn-download-template" class="btn btn-ghost btn-sm" title="Download sample JSON template">
+            <button id="btn-download-template" class="btn btn-ghost btn-sm">
               <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               Sample
             </button>
@@ -88,17 +94,17 @@
         <div id="board-list" class="board-list"></div>
       </section>
 
-      <!-- RIGHT PANEL: PLAYERS, LIVE ROOM & RULES -->
+      <!-- RIGHT PANEL: LIVE ROOM, PLAYERS & RULES -->
       <section class="panel lobby-side">
-        <!-- Live WebRTC Phone Buzzers Card -->
+        <!-- Live WebRTC Phone Room Card -->
         <div class="room-box">
           <div id="room-panel-off" class="room-row">
             <div class="room-copy">
               <div class="room-title">
                 <svg class="ic" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-                <span>Live Phone Buzzers</span>
+                <span>Live Phone Room</span>
               </div>
-              <p class="muted small">Let friends join via room code or QR</p>
+              <p class="muted small">Buzzers, phone picking &amp; Host Remote</p>
             </div>
             <button id="btn-host-room" class="btn btn-secondary btn-sm">Open Room</button>
           </div>
@@ -111,6 +117,11 @@
                   <span id="host-room-code" class="room-code">----</span>
                   <span class="live-pill"><span class="status-dot dot-live"></span><span id="host-connected-count">0 live</span></span>
                 </div>
+                <div class="host-pin-line">
+                  <span class="muted small">Host PIN:</span>
+                  <strong id="host-room-pin" class="mono pin-val">----</strong>
+                  <span id="host-remote-badge" class="remote-pill hidden">Remote Live</span>
+                </div>
               </div>
               <div id="host-qr-box" class="qr-mini" title="Scan to join on phone"></div>
             </div>
@@ -118,7 +129,7 @@
             <div class="room-active-controls">
               <label class="switch-row" title="Automatically arm phone buzzers when opening a clue">
                 <input type="checkbox" id="toggle-auto-buzz" checked />
-                <span>Auto-open buzzers on clue</span>
+                <span>Auto-open buzzers</span>
               </label>
               <div class="room-btn-pair">
                 <button id="btn-copy-room-link" class="btn btn-secondary btn-xs">Copy Link</button>
@@ -133,7 +144,7 @@
         <!-- Players Section -->
         <div class="section-head">
           <h2>Players</h2>
-          <span class="muted small">Manual or phone-linked</span>
+          <span class="muted small">Tap drink icon to toggle non-drinker</span>
         </div>
 
         <form id="add-player-form" class="add-player-row">
@@ -186,9 +197,9 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="btn-game-room" class="btn btn-secondary btn-sm" title="Manage Live Buzzer Room">
+        <button id="btn-game-room" class="btn btn-secondary btn-sm" title="Manage Live Room & QR">
           <span id="game-room-dot" class="status-dot dot-muted"></span>
-          <span id="game-room-label">Buzzers</span>
+          <span id="game-room-label">Room</span>
         </button>
         <button id="btn-sound" class="btn btn-icon" title="Toggle Sound"></button>
         <button id="btn-fullscreen" class="btn btn-icon" title="Toggle Fullscreen">
@@ -208,15 +219,20 @@
     </footer>
   </section>
 
-  <!-- ==================== PHONE BUZZER CONTROLLER VIEW ==================== -->
+  <!-- ==================== PHONE VIEW (PLAYER OR HOST REMOTE) ==================== -->
   <section id="phone-view" class="view phone-shell">
     <!-- Join Card -->
     <div id="phone-join-card" class="phone-join-wrap">
       <div class="phone-join-card">
         <div class="phone-join-head">
-          <div class="brand-mark small-mark">S</div>
-          <h2>Join Buzzer Room</h2>
-          <p class="muted small">Enter the 4-letter code shown on the host screen</p>
+          <div class="brand-mark small-mark"><span>S</span></div>
+          <h2>Connect Phone</h2>
+          <p class="muted small">Join as a player or take control as the Host Remote</p>
+        </div>
+
+        <div id="phone-role-tabs" class="role-tabs">
+          <button type="button" class="role-tab active" data-role="player">Player</button>
+          <button type="button" class="role-tab" data-role="host">Host Remote</button>
         </div>
 
         <form id="phone-join-form" class="phone-form">
@@ -235,28 +251,55 @@
             />
           </label>
 
-          <label class="field-group">
-            <span class="micro-label">YOUR NAME</span>
-            <input
-              type="text"
-              id="phone-name-input"
-              class="input"
-              placeholder="e.g. Sam"
-              maxlength="20"
-              autocomplete="off"
-              required
-            />
-          </label>
+          <!-- Player-only fields -->
+          <div id="phone-player-fields" class="phone-form">
+            <label class="field-group">
+              <span class="micro-label">YOUR NAME</span>
+              <input
+                type="text"
+                id="phone-name-input"
+                class="input"
+                placeholder="e.g. Sam"
+                maxlength="20"
+                autocomplete="off"
+              />
+            </label>
 
+            <div class="field-group">
+              <span class="micro-label">PLAYING MODE</span>
+              <div id="phone-drinker-toggle" class="role-tabs compact-tabs">
+                <button type="button" class="role-tab active" data-drinker="true">Drinking</button>
+                <button type="button" class="role-tab" data-drinker="false">Non-Drinker</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Host-only PIN field -->
+          <div id="phone-host-fields" class="phone-form hidden">
+            <label class="field-group">
+              <span class="micro-label">HOST PIN (SHOWN ON MAIN SCREEN)</span>
+              <input
+                type="text"
+                id="phone-pin-input"
+                class="input input-code"
+                placeholder="4821"
+                maxlength="4"
+                inputmode="numeric"
+                autocomplete="off"
+              />
+            </label>
+          </div>
+
+          <p id="phone-join-status" class="muted small center-text hidden"></p>
           <p id="phone-join-error" class="error-text hidden"></p>
 
-          <button type="submit" id="phone-join-btn" class="btn btn-primary btn-lg btn-block">Connect Buzzer</button>
-          <button type="button" id="btn-phone-back" class="btn btn-ghost btn-sm btn-block">Back to Host Menu</button>
+          <button type="submit" id="phone-join-btn" class="btn btn-primary btn-lg btn-block">Connect</button>
+          <button type="button" id="btn-phone-back" class="btn btn-ghost btn-sm btn-block">Back to Main Screen</button>
         </form>
       </div>
     </div>
 
-    <!-- Connected Controller -->
+    <!-- Connected PLAYER Controller -->
     <div id="phone-controller" class="phone-controller hidden">
       <header class="phone-topbar">
         <div class="phone-id">
@@ -264,31 +307,98 @@
           <strong id="phone-player-name">Player</strong>
           <span id="phone-room-pill" class="mono-pill">----</span>
         </div>
-        <button id="btn-phone-leave" class="btn btn-ghost btn-xs">Leave</button>
+        <div class="phone-top-right">
+          <button type="button" id="btn-phone-drinker" class="btn btn-secondary btn-xs" title="Toggle drinking mode">Drinking</button>
+          <button type="button" id="btn-phone-leave" class="btn btn-ghost btn-xs">Leave</button>
+        </div>
       </header>
 
-      <div id="phone-stats" class="phone-stats-bar">
+      <div class="phone-stats-bar">
+        <div class="pstat">
+          <span class="micro-label">SCORE</span>
+          <strong id="phone-stat-score" class="mono">0</strong>
+        </div>
+        <div class="pstat-sep"></div>
         <div class="pstat">
           <span class="micro-label">DRUNK</span>
-          <strong id="phone-stat-drunk" class="mono">0</strong>
+          <strong id="phone-stat-drunk" class="mono muted-num">0</strong>
         </div>
         <div class="pstat-sep"></div>
         <div class="pstat">
           <span class="micro-label">DEALT</span>
-          <strong id="phone-stat-dealt" class="mono">0</strong>
+          <strong id="phone-stat-dealt" class="mono muted-num">0</strong>
         </div>
       </div>
 
       <div id="phone-outcome-banner" class="phone-outcome hidden"></div>
 
-      <main class="phone-stage">
+      <!-- Mode A: Buzzer / Standby Pad -->
+      <main id="phone-mode-buzz" class="phone-stage">
         <div id="phone-clue-meta" class="phone-clue-meta">Connected to lobby</div>
         <button type="button" id="phone-buzz-btn" class="buzz-pad state-idle" disabled>
-          <span id="phone-buzz-label" class="buzz-label">STANDBY</span>
+          <span id="phone-buzz-label" class="buzz-label">READY</span>
           <span id="phone-buzz-sub" class="buzz-sub">Waiting for host to start</span>
         </button>
-        <button type="button" id="btn-phone-reconnect" class="btn btn-secondary btn-sm hidden">Reconnect to Room</button>
+        <button type="button" id="btn-phone-reconnect" class="btn btn-secondary btn-sm hidden">Reconnect</button>
       </main>
+
+      <!-- Mode B: Active Picker Mini-Board -->
+      <main id="phone-mode-pick" class="phone-panel-stage hidden">
+        <div class="phone-section-head">
+          <span class="badge badge-amber">YOUR PICK</span>
+          <p class="muted small">Tap any open clue to launch it on the main screen</p>
+        </div>
+        <div id="phone-mini-board" class="mini-board-scroll"></div>
+      </main>
+
+      <!-- Mode C: Daily Double Wager on Phone -->
+      <main id="phone-mode-dd" class="phone-panel-stage hidden">
+        <div class="dd-header compact-dd">
+          <span class="dd-tag">DAILY DOUBLE</span>
+          <p id="phone-dd-cat" class="dd-cat-name"></p>
+        </div>
+        <div class="wager-panel">
+          <div class="wager-readout">
+            <span id="phone-dd-val" class="wager-num">200</span>
+            <span id="phone-dd-sips" class="micro-label">200 PTS · 2 SIPS</span>
+          </div>
+          <input type="range" id="phone-dd-slider" class="range-slider" min="100" max="1000" step="100" value="200" />
+          <div id="phone-dd-presets" class="quick-wagers"></div>
+        </div>
+        <button type="button" id="btn-phone-dd-lock" class="btn btn-primary btn-lg btn-block" style="margin-top:14px;">Lock Wager &amp; Show Clue</button>
+      </main>
+
+      <!-- Mode D: Distribute Sips on Phone -->
+      <main id="phone-mode-dist" class="phone-panel-stage hidden">
+        <div class="phone-dist-head">
+          <div>
+            <h3>Deal Your Sips</h3>
+            <p class="muted small">Synced live to the main screen</p>
+          </div>
+          <span id="phone-dist-rem" class="remaining-badge">0 left</span>
+        </div>
+        <div class="dist-quick-bar">
+          <button type="button" id="btn-phone-dist-split" class="btn btn-secondary btn-xs">Split Evenly</button>
+          <button type="button" id="btn-phone-dist-reset" class="btn btn-ghost btn-xs">Reset</button>
+        </div>
+        <div id="phone-dist-list" class="dist-list"></div>
+        <button type="button" id="btn-phone-dist-confirm" class="btn btn-success btn-lg btn-block" style="margin-top:14px;" disabled>Confirm &amp; Deal Sips</button>
+      </main>
+    </div>
+
+    <!-- Connected HOST REMOTE Console -->
+    <div id="host-remote-view" class="phone-controller hidden">
+      <header class="phone-topbar host-topbar">
+        <div class="phone-id">
+          <span id="host-rem-dot" class="status-dot dot-live"></span>
+          <strong>Host Remote</strong>
+          <span id="host-rem-room-pill" class="mono-pill">----</span>
+        </div>
+        <button type="button" id="btn-host-rem-leave" class="btn btn-ghost btn-xs">Leave</button>
+      </header>
+
+      <div id="host-rem-body" class="host-rem-body"></div>
+      <button type="button" id="btn-host-rem-reconnect" class="btn btn-secondary btn-sm hidden">Reconnect Host Remote</button>
     </div>
   </section>
 
@@ -310,10 +420,10 @@
 
         <div class="wager-panel">
           <div class="wager-readout">
-            <span id="dd-wager-display" class="wager-num">4</span>
-            <span class="micro-label">SIPS ON THE LINE</span>
+            <span id="dd-wager-display" class="wager-num">400</span>
+            <span id="dd-wager-sub" class="micro-label">400 POINTS · 4 SIPS</span>
           </div>
-          <input type="range" id="dd-wager-slider" class="range-slider" min="1" max="12" value="4" />
+          <input type="range" id="dd-wager-slider" class="range-slider" min="100" max="1000" step="100" value="400" />
           <div id="dd-quick-btns" class="quick-wagers"></div>
         </div>
 
@@ -327,10 +437,10 @@
       <div id="clue-phase-question" class="modal-phase hidden">
         <div class="clue-top">
           <span id="q-category" class="badge badge-neutral">Category</span>
-          <span id="q-sips-badge" class="badge badge-amber">3 SIPS</span>
+          <span id="q-sips-badge" class="badge badge-amber">300 PTS · 3 SIPS</span>
         </div>
 
-        <!-- Live WebRTC Buzzer Bar (only visible when Live Room is active) -->
+        <!-- Live WebRTC Buzzer Bar -->
         <div id="q-buzzer-bar" class="buzzer-bar hidden">
           <div class="buzzer-bar-left">
             <span id="q-buzzer-dot" class="status-dot dot-live"></span>
@@ -342,6 +452,9 @@
           </div>
         </div>
 
+        <!-- Rebound Miss Log (if someone missed and buzzers reopened) -->
+        <div id="q-miss-banner" class="miss-banner hidden"></div>
+
         <div class="who-section compact">
           <span class="micro-label">ANSWERING PLAYER</span>
           <div id="q-player-pills" class="player-pills"></div>
@@ -352,44 +465,53 @@
           <div id="q-media-stage" class="media-stage hidden"></div>
         </div>
 
+        <!-- Pre-Reveal Actions (supports live rebound judging before spoiling answer!) -->
         <div id="q-reveal-wrap" class="clue-actions-center">
-          <button id="btn-reveal-answer" class="btn btn-primary btn-lg">Reveal Answer <kbd>Space</kbd></button>
+          <div class="pre-judge-row">
+            <button id="btn-pre-right" class="btn btn-success btn-sm">Right (+300)</button>
+            <button id="btn-reveal-answer" class="btn btn-primary btn-lg">Reveal Answer <kbd>Space</kbd></button>
+            <button id="btn-pre-wrong" class="btn btn-danger-ghost btn-sm">Wrong / Rebound</button>
+          </div>
           <button id="btn-put-back" class="btn btn-ghost btn-sm">Put tile back</button>
         </div>
 
+        <!-- Revealed Answer & Final Scoring -->
         <div id="q-answer-wrap" class="answer-box hidden">
           <div class="micro-label answer-label">ANSWER</div>
           <div id="q-answer-text" class="answer-text"></div>
           <div id="q-answer-media" class="media-stage answer-media hidden"></div>
           <p id="q-note-text" class="answer-note hidden"></p>
 
-          <div class="judge-buttons">
+          <div id="q-judge-wrap" class="judge-buttons">
             <button id="btn-judge-right" class="btn btn-success btn-lg">Right</button>
             <button id="btn-judge-wrong" class="btn btn-danger btn-lg">Wrong</button>
           </div>
           <div class="skip-row">
-            <button id="btn-judge-skip" class="btn btn-ghost btn-sm">Nobody answered — skip tile</button>
+            <button id="btn-judge-skip" class="btn btn-ghost btn-sm">Close tile / nobody got it</button>
           </div>
         </div>
       </div>
 
-      <!-- PHASE 3A: WRONG ANSWER -->
+      <!-- PHASE 3A: WRONG / CLUE CLOSED SUMMARY -->
       <div id="clue-phase-wrong" class="modal-phase center-phase hidden">
         <div class="outcome-emblem emblem-wrong">
           <svg viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 15v7"/><path d="M5 3h14l-1.5 8.5a5.5 5.5 0 0 1-11 0L5 3Z"/></svg>
         </div>
-        <h2 class="wrong-heading">Drink up, <span id="wrong-player-name"></span></h2>
-        <div id="wrong-sips-count" class="wrong-sips-pill">Take 3 sips</div>
-        <p class="muted">Better luck on the next board pick.</p>
-        <button id="btn-wrong-done" class="btn btn-danger btn-lg">Done — Back to Board</button>
+        <h2 id="wrong-heading" class="wrong-heading">Missed</h2>
+        <div id="wrong-sips-count" class="wrong-sips-pill">−300 pts · Drink 3 sips</div>
+        <div id="wrong-answer-recap" class="recap-box hidden">
+          <span class="micro-label">CORRECT ANSWER</span>
+          <strong id="wrong-answer-val"></strong>
+        </div>
+        <button id="btn-wrong-done" class="btn btn-primary btn-lg">Back to Board</button>
       </div>
 
-      <!-- PHASE 3B: RIGHT ANSWER (DISTRIBUTE SIPS) -->
+      <!-- PHASE 3B: RIGHT ANSWER (LIVE SIP DISTRIBUTION) -->
       <div id="clue-phase-distribute" class="modal-phase hidden">
         <div class="dist-header">
           <div>
-            <h2><span id="dist-winner-name"></span> got it right</h2>
-            <p class="muted">Distribute <strong id="dist-total-text"></strong> to the rest of the table</p>
+            <h2><span id="dist-winner-name"></span> <span id="dist-points-gain" class="gain-tag">+300</span></h2>
+            <p class="muted">Distribute <strong id="dist-total-text"></strong> among drinking players <span id="dist-phone-hint" class="phone-sync-tag hidden">Live from phone</span></p>
           </div>
           <div id="dist-remaining-badge" class="remaining-badge">0 left</div>
         </div>
@@ -397,6 +519,7 @@
         <div class="dist-quick-bar">
           <button id="btn-dist-split" class="btn btn-secondary btn-sm">Split Evenly</button>
           <button id="btn-dist-reset" class="btn btn-ghost btn-sm">Reset</button>
+          <button id="btn-dist-skip" class="btn btn-ghost btn-sm" style="margin-left:auto;">Skip sips</button>
         </div>
 
         <div id="dist-list" class="dist-list"></div>
@@ -414,15 +537,15 @@
     <div class="modal-card modal-compact">
       <div class="modal-header-bar">
         <div>
-          <h2>Live Phone Buzzers</h2>
+          <h2>Live Phone Room</h2>
           <p class="muted small">Scan QR or enter the code on any phone to join</p>
         </div>
         <button id="btn-room-modal-done" class="btn btn-ghost btn-sm">Done</button>
       </div>
 
       <div id="modal-room-off" class="center-phase">
-        <p class="muted">No buzzer room is open right now.</p>
-        <button id="btn-modal-open-room" class="btn btn-primary">Open Buzzer Room</button>
+        <p class="muted">No room is open yet.</p>
+        <button id="btn-modal-open-room" class="btn btn-primary">Open Live Room</button>
       </div>
 
       <div id="modal-room-on" class="hidden">
@@ -431,9 +554,14 @@
           <div class="room-modal-info">
             <span class="micro-label">ROOM CODE</span>
             <div id="modal-room-code" class="room-code large-code">----</div>
+            <div class="host-pin-line" style="margin-bottom:8px;">
+              <span class="muted small">Host PIN:</span>
+              <strong id="modal-room-pin" class="mono pin-val">----</strong>
+              <span id="modal-remote-badge" class="remote-pill hidden">Remote Live</span>
+            </div>
             <p id="modal-room-status" class="muted small"></p>
             <div class="room-modal-btns">
-              <button id="btn-modal-copy-link" class="btn btn-secondary btn-sm">Copy Join Link</button>
+              <button id="btn-modal-copy-link" class="btn btn-secondary btn-sm">Copy Link</button>
               <button id="btn-modal-close-room" class="btn btn-danger-ghost btn-sm">Close Room</button>
             </div>
             <label class="switch-row" style="margin-top:12px;">
@@ -443,8 +571,8 @@
           </div>
         </div>
         <div class="divider"></div>
-        <span class="micro-label">CONNECTED PHONES</span>
-        <div id="modal-room-players" class="player-list" style="margin-top:10px;margin-bottom:0;"></div>
+        <span class="micro-label">CONNECTED DEVICES</span>
+        <div id="modal-room-players" class="player-list" style="margin-top:10px;"></div>
       </div>
     </div>
   </div>
@@ -452,7 +580,7 @@
   <!-- ==================== IMAGE LIGHTBOX MODAL ==================== -->
   <div id="lightbox-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="lightbox-wrap">
-      <button id="btn-lightbox-close" class="btn btn-secondary btn-sm lightbox-close">Close</button>
+      <button id="btn-lightbox-close" class="btn btn-secondary btn-sm">Close</button>
       <img id="lightbox-img" alt="Enlarged clue visual" />
     </div>
   </div>
@@ -472,6 +600,7 @@
           <thead>
             <tr>
               <th>Player</th>
+              <th>Points</th>
               <th>Sips Drunk</th>
               <th>Sips Dealt</th>
               <th>Accuracy</th>
@@ -494,7 +623,7 @@
       <div class="modal-header-bar">
         <div>
           <h2>Paste Board JSON</h2>
-          <p class="muted small">Paste JSON directly, or copy the prompt template to generate a board with AI</p>
+          <p class="muted small">Paste JSON directly, or copy the prompt template to generate a themed board</p>
         </div>
         <button id="btn-copy-ai-prompt" class="btn btn-secondary btn-sm">Copy AI Prompt</button>
       </div>
@@ -520,7 +649,7 @@
       <div class="modal-header-bar">
         <div>
           <h2>Board Builder</h2>
-          <p class="muted small">Edit questions, sip values, Daily Doubles, and image/audio/video clues</p>
+          <p class="muted small">100 pts = 1 sip • Supports image, audio, and video clues</p>
         </div>
         <button id="btn-builder-cancel" class="btn btn-ghost btn-sm">Close</button>
       </div>
